@@ -1,0 +1,21 @@
+services:
+  rustxng:
+    build: !reset null
+    image: deichworx/linger-rustxng:2026-12-21-amd64
+    platform: linux/amd64
+  teamhub-migrate:
+    build: !reset null
+    image: deichworx/linger-teamhub:2026-12-21-amd64
+    platform: linux/amd64
+  node-services:
+    build: !reset null
+    image: deichworx/linger-node-services:2026-12-21-amd64
+    platform: linux/amd64
+  teamhub:
+    build: !reset null
+    image: deichworx/linger-teamhub:2026-12-21-amd64
+    platform: linux/amd64
+  web:
+    build: !reset null
+    image: deichworx/linger-web:2026-12-21-amd64
+    platform: linux/amd64

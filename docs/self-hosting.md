@@ -53,6 +53,22 @@ To collect the desktop app's diagnostics from your people, run a receiver
 for [Diagnostics upload](diagnostics-upload.md) and set its address as
 `diagnosticsUploadUrl` in each app's `config.json`.
 
+## Deploy prebuilt images to an AMD64 host
+
+The Homelab Compose override pulls public Linger images from the
+`deichworx` Docker Hub namespace. From the fork checkout, copy
+`.env.example` to `.env` on first install and apply the network settings above
+if other computers need access.
+
+```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.homelab.yml
+docker compose pull
+docker compose up --no-build --detach --wait
+```
+
+Keep `COMPOSE_FILE` set in the deployment shell for subsequent Compose
+commands. On first install, create the owner using the command above.
+
 ## Troubleshooting
 
 | Problem                                            | What to try                                                                                                                                                      |

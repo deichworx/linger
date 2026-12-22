@@ -47,3 +47,5 @@ __pycache__/
 .idea/
 # The Desktop app builds TeamHub for a source checkout here.
 .simplexai-runtime/
+
+.docker-reg-pat
