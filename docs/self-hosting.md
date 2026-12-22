@@ -74,6 +74,32 @@ For a Git-backed Portainer stack, set the Compose path to
 `stack.env` for service environment values. Keep the repository checkout
 available to Portainer for the referenced environment files.
 
+### Portainer storage on NFS
+
+Docker mounts the four named volumes directly over NFSv4 with the `hard`
+option. Configure the export with `sync` and grant the Docker host access.
+Set these variables in the Portainer stack environment:
+
+- `LINGER_NFS_SERVER` is the NFS server address, for example `192.168.1.20`.
+- `LINGER_NFS_EXPORT` is the client-visible NFSv4 path, for example `/linger`.
+
+Pre-create these directories on the export and assign ownership on the NFS
+server using the numeric UID and GID from the corresponding image. To find
+them, run `docker run --rm --platform linux/amd64 --entrypoint id IMAGE USER`
+with the image tag from the Compose file.
+
+| Directory | Image service | User |
+| --- | --- | --- |
+| `postgres-data` | `postgres` | `postgres` |
+| `postgres-logs` | `postgres` | `postgres` |
+| `agent-data` | `node-services` | `node` |
+| `teamhub-data` | `teamhub` | `teamhub` |
+
+Use mode `0700` for `postgres-data`. If the stack already has data, back it up,
+stop the old stack, and migrate the PostgreSQL data and application files
+before deploying with the new volumes. Docker does not migrate files from
+the old volumes. Keep backups separate from the live export.
+
 ## Troubleshooting
 
 | Problem                                            | What to try                                                                                                                                                      |

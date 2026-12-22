@@ -13,13 +13,16 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - simplexai-postgres-data:/var/lib/postgresql/data
-      - ./.linger-runtime/postgres-logs/stack:/var/log/postgresql
-    entrypoint:
-      - bash
-      - -c
-      - mkdir -p /var/log/postgresql && chown postgres:postgres /var/log/postgresql && exec docker-entrypoint.sh "$$@"
-      - --
+      - type: volume
+        source: postgres-data
+        target: /var/lib/postgresql/data
+        volume:
+          nocopy: true
+      - type: volume
+        source: postgres-logs
+        target: /var/log/postgresql
+        volume:
+          nocopy: true
     command:
       - postgres
       # OLTP queries gain nothing from JIT, and a backend that JIT-compiles once
@@ -143,7 +146,11 @@ services:
       - "127.0.0.1:${NODE_SERVICES_HTTP_PORT:-4319}:4319"
       - "127.0.0.1:${DOCUMENT_RUNTIME_HTTP_PORT:-4321}:4321"
     volumes:
-      - simplexai-agent-data:/data/agent
+      - type: volume
+        source: agent-data
+        target: /data/agent
+        volume:
+          nocopy: true
     depends_on:
       postgres:
         condition: service_healthy
@@ -190,7 +197,11 @@ services:
       timeout: 2s
       retries: 30
     volumes:
-      - simplexai-teamhub-data:/data
+      - type: volume
+        source: teamhub-data
+        target: /data
+        volume:
+          nocopy: true
     depends_on:
       teamhub-migrate:
         condition: service_completed_successfully
@@ -216,6 +227,27 @@ services:
         condition: service_started
 
 volumes:
-  simplexai-postgres-data:
-  simplexai-agent-data:
-  simplexai-teamhub-data:
+  postgres-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${LINGER_NFS_SERVER:?Set LINGER_NFS_SERVER to the NFS server address},nfsvers=4,rw,hard"
+      device: ":${LINGER_NFS_EXPORT:?Set LINGER_NFS_EXPORT to the NFS export path}/postgres-data"
+  postgres-logs:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${LINGER_NFS_SERVER:?Set LINGER_NFS_SERVER to the NFS server address},nfsvers=4,rw,hard"
+      device: ":${LINGER_NFS_EXPORT:?Set LINGER_NFS_EXPORT to the NFS export path}/postgres-logs"
+  agent-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${LINGER_NFS_SERVER:?Set LINGER_NFS_SERVER to the NFS server address},nfsvers=4,rw,hard"
+      device: ":${LINGER_NFS_EXPORT:?Set LINGER_NFS_EXPORT to the NFS export path}/agent-data"
+  teamhub-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${LINGER_NFS_SERVER:?Set LINGER_NFS_SERVER to the NFS server address},nfsvers=4,rw,hard"
+      device: ":${LINGER_NFS_EXPORT:?Set LINGER_NFS_EXPORT to the NFS export path}/teamhub-data"
