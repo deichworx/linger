@@ -69,6 +69,11 @@ docker compose up --no-build --detach --wait
 Keep `COMPOSE_FILE` set in the deployment shell for subsequent Compose
 commands. On first install, create the owner using the command above.
 
+For a Git-backed Portainer stack, set the Compose path to
+`docker-compose.portainer.yml`. It includes all services and defaults to
+`stack.env` for service environment values. Keep the repository checkout
+available to Portainer for the referenced environment files.
+
 ## Troubleshooting
 
 | Problem                                            | What to try                                                                                                                                                      |
