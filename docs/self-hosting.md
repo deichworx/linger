@@ -74,6 +74,11 @@ For a Git-backed Portainer stack, set the Compose path to
 `stack.env` for service environment values. Keep the repository checkout
 available to Portainer for the referenced environment files.
 
+For LAN access, set the network variables shown above in the Portainer stack
+environment. Set `AGENT_RUNNER_PUBLIC_GATEWAY_URL` to the Web address with a
+`ws://` or `wss://` scheme and the `/v1/runner-gateway` path. TeamHub supplies
+this address to Computers during enrollment.
+
 ### Portainer storage on NFS
 
 Docker mounts the four named volumes directly over NFSv4 with the `hard`
